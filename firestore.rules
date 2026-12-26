@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Ein Spiel: Nur die Spielleitung schreibt. Lesen darf, wer den Code kennt.
+    match /games/{code} {
+      function me() { return request.auth != null ? request.auth.uid : null; }
+      function host() { return get(/databases/$(db)/documents/games/$(code)).data.host; }
+      function okGame(d) {
+        return d.host == me() && d.players is list && d.players.size() <= 8
+          && d.rounds is list && d.rounds.size() <= 200;
+      }
+      allow get: if me() != null;
+      allow create: if me() != null && code.matches('^[A-HJ-NP-Z2-9]{5}$') && okGame(request.resource.data);
+      allow update: if me() != null && resource.data.host == me() && okGame(request.resource.data);
+      allow delete: if me() != null && resource.data.host == me();
+
+      // Ein Platz: gehört genau einem Gerät. Darin stehen Name und eigene Punkte.
+      match /seats/{uid} {
+        function okEntry(e) {
+          return e == null || (e.keys().hasOnly(['rk', 's', 'c', 'k'])
+            && e.rk is int && e.s is int && e.s >= 0 && e.s <= 999 && e.c is bool && e.k is bool);
+        }
+        function okSeat(d) {
+          return d.keys().hasOnly(['name', 'claim', 'e'])
+            && d.name is string && d.name.size() <= 16
+            && (d.claim == null || (d.claim is string && d.claim.size() <= 20))
+            && okEntry(d.e);
+        }
+        allow read: if me() != null && (uid == me() || host() == me());
+        allow create, update: if me() != null && uid == me() && okSeat(request.resource.data)
+          && exists(/databases/$(db)/documents/games/$(code));
+        allow delete: if me() != null && (uid == me() || host() == me());
+      }
+    }
+  }
+}
