@@ -40,7 +40,6 @@ header{padding-top:env(safe-area-inset-top,0px)}header .w{padding-block:20px 26p
 .start .top{flex-direction:column;gap:22px;padding-block:18px 4px}
 .start .logo{gap:clamp(8px,2.5vw,16px)}
 .start .logo span{width:clamp(66px,19vw,118px);height:clamp(94px,27vw,166px);border-radius:16px;font-size:clamp(50px,15vw,92px);box-shadow:0 8px 0 #1d062b}
-#joinb{display:block;margin:18px auto 0}#invite{margin-top:18px;width:100%}
 header button{background:transparent;border-color:#a678c0;color:#fff}
 #lead{margin-top:20px}.start #lead{text-align:center;margin-top:12px}
 #lead h1{font-size:32px}#lead p{color:#ead9f5;margin-top:6px}
@@ -57,19 +56,17 @@ header button{background:transparent;border-color:#a678c0;color:#fff}
   <button id="openset" hidden>Einstellungen</button></div>
   <div id="lead" aria-live="polite"><h1>Neues Spiel</h1><p>Ausgabe wählen, Namen in Sitzreihenfolge eintragen, losspielen.</p></div>
   <div id="board"></div>
-  <button id="joinb" hidden>Einem Spiel mit Code beitreten</button>
-  <button id="invite" hidden></button>
 </div></header>
 
 <style>
-.pl:not(:has(button)){grid-template-columns:minmax(0,1fr)!important}.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,auto);gap:8px;margin-bottom:8px}
+.pl:not(:has(button)){grid-template-columns:minmax(0,1fr)!important}.pl{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;margin-bottom:8px}
 fieldset{border:0;margin:28px 0 0;padding:0}legend{font:400 24px "Lilita One",sans-serif;padding:0;margin-bottom:10px}
 .ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .ed button{text-align:left;padding:12px 14px;font-size:18px}.ed button span{display:block;font-size:15px;font-weight:500}
 [aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:var(--dark)}
 .opt{display:flex;gap:12px;align-items:center;min-height:52px;border-bottom:1px solid var(--line);padding:6px 0;cursor:pointer}
 .opt input{width:24px;height:24px;flex:none;accent-color:#a02fd0}
-.opt span{flex:1}select{font:inherit;font-weight:700;color:inherit;min-height:44px;max-width:62%;border:2px solid var(--line);border-radius:12px;background:var(--field);padding:4px 10px}
+.opt span{flex:1}
 summary{min-height:44px;margin-top:20px;font-weight:800;cursor:pointer;align-content:center}
 </style>
 <main>
@@ -79,12 +76,6 @@ summary{min-height:44px;margin-top:20px;font-weight:800;cursor:pointer;align-con
   </fieldset>
   <fieldset><legend>Wer spielt mit?</legend><div id="names"></div>
   <button id="addp">Mitspieler hinzufügen</button></fieldset>
-  <fieldset><legend>Wer trägt ein?</legend>
-    <div class="ed"><button id="m0">Alles auf diesem Handy<span>Ich trage die Punkte für alle ein, ganz ohne Internet</span></button><button id="m1">Zusammen online<span>Die anderen treten per Code bei und sehen alles live</span></button></div>
-    <label class="opt" id="mel"><span>Das bin ich</span><select id="mewho"></select></label>
-    <label class="opt" id="selfl"><input type="checkbox" id="o-self"><span>Mitspieler tragen ihre Punkte selbst ein. Als Spielleitung kannst du sie trotzdem ändern.</span></label>
-    <p class="note" id="nofb" style="margin-top:8px" hidden>Der Online-Modus ist noch nicht eingerichtet.</p>
-  </fieldset>
   <details id="fine"><summary>Regeln einzeln anpassen</summary>
     <div id="opts"></div>
     <p class="note" style="margin-top:12px">Es gelten immer: Spielende, sobald jemand über 100 Punkte hat. Die wenigsten Punkte gewinnen.</p>
@@ -104,7 +95,6 @@ summary{min-height:44px;margin-top:20px;font-weight:800;cursor:pointer;align-con
 #win{text-align:center}#win .go{margin-top:16px}
 </style>
 <section id="play" class="w" hidden>
-  <div id="guest" hidden></div>
   <div id="entry">
     <h2 id="etitle"></h2><p id="ehint" class="note" style="margin-top:4px"></p>
     <div id="rows"></div>
@@ -129,8 +119,6 @@ td small{display:block;font-size:14px;color:var(--soft)}
 td button{width:44px;padding:0}
 tr.off{opacity:.45}
 dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 24px));padding:20px}
-#qr{background:#fff;border-radius:14px;padding:12px;width:204px;margin:14px auto}#qr svg{display:block;width:100%;height:auto}#icode{font-size:44px;text-align:center}#who{text-align:center;margin:6px 0 14px}
-#guest .big{margin-bottom:6px}#guest .row{margin-top:12px}#guest .row button{padding-inline:11px;font-size:15px}#guest .go{margin-top:14px}#guest #gs{font-size:28px;text-align:center;margin-top:12px}
 dialog::backdrop{background:#1d062bcc}
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
 .keys button{padding:0;font:400 22px "Lilita One",sans-serif;min-height:54px}
@@ -139,19 +127,16 @@ dialog::backdrop{background:#1d062bcc}
 #toast span{flex:1}#toast button{background:var(--yel);color:var(--dark);border:0}
 </style>
 <section id="log" class="w" hidden><h2>Runden</h2>
-  <p class="note" style="margin-top:4px">Oben die Punkte der Runde, darunter der neue Stand. Umrandet ist, wer Cabo rief.<span id="edh"> Zum Korrigieren auf die Rundennummer tippen.</span></p>
+  <p class="note" style="margin-top:4px">Oben die Punkte der Runde, darunter der neue Stand. Umrandet ist, wer Cabo rief. Zum Korrigieren auf die Rundennummer tippen.</p>
   <div class="scroll"><table id="tab"></table></div>
 </section>
 <p id="sync" class="w note" role="status"></p>
 </main>
 
 <dialog id="cards" aria-labelledby="ctitle"><h2 id="ctitle"></h2><div class="row" id="picked"></div><div class="keys" id="keys"></div><button class="go" id="take"></button><button id="cclose" style="width:100%;margin-top:8px">Abbrechen</button></dialog>
-<dialog id="join" aria-labelledby="jt"><h2 id="jt">Spiel beitreten</h2><p class="note" style="margin:6px 0 12px">Den Code zeigt dir die Spielleitung.</p><input type="text" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Spielcode" style="text-align:center;font-size:28px;text-transform:uppercase"><p id="jmsg" class="note bad" role="status" style="min-height:24px"></p><button class="go" id="jgo">Beitreten</button><button id="jno" style="width:100%;margin-top:8px">Abbrechen</button></dialog>
-<dialog id="inv" aria-labelledby="it"><h2 id="it">Mitspieler einladen</h2><p class="note" style="margin-top:6px">Mit der Kamera scannen oder den Code in der App eingeben.</p><div id="qr"></div><div class="big" id="icode"></div><p id="who" class="note" role="status"></p><button class="go" id="share">Link teilen</button><button id="ino" style="width:100%;margin-top:8px">Weiter zum Spiel</button></dialog>
 <dialog id="ask" aria-labelledby="atext"><p id="atext" style="font-weight:700;font-size:18px;margin-bottom:16px"></p><button class="go" id="yes"></button><button id="no" style="width:100%;margin-top:8px">Abbrechen</button></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
 
-<script src="vendor/qrcode.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
